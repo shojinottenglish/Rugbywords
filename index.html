@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ラグビー英語発音マスター</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* フリップアニメーション用のCSS */
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .card-container {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flipped .card-container {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans text-gray-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-green-800 text-white p-4 shadow-md">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold flex items-center">
+                <i class="fa-solid fa-football text-2xl mr-2 transform -rotate-45"></i> 
+                ラグビー英語発音マスター
+            </h1>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto p-4 flex flex-col md:flex-row gap-6">
+        
+        <!-- Sidebar: Categories -->
+        <aside class="w-full md:w-1/4 bg-white rounded-xl shadow-md p-4">
+            <h2 class="font-bold text-lg mb-4 border-b pb-2">カテゴリー</h2>
+            <ul id="categoryContainer" class="space-y-2">
+                <!-- Categories will be generated here -->
+            </ul>
+        </aside>
+
+        <!-- Flashcard Area -->
+        <section class="w-full md:w-3/4 flex flex-col items-center">
+            
+            <div class="mb-4 text-center w-full flex justify-between items-center px-4">
+                <span id="currentCategoryTitle" class="font-bold text-green-700 text-lg">Category</span>
+                <span id="currentCardNum" class="text-gray-500 font-mono">1 / 10</span>
+            </div>
+
+            <!-- Flashcard -->
+            <div id="flashcard" class="w-full max-w-md h-96 perspective-1000 cursor-pointer mb-8 relative group">
+                <div id="cardInner" class="card-container w-full h-full relative">
+                    
+                    <!-- Front of Card (English) -->
+                    <div class="absolute inset-0 w-full h-full backface-hidden bg-white border-4 border-green-700 rounded-2xl flex flex-col items-center justify-center p-6 shadow-lg">
+                        <div class="absolute top-4 right-4 text-gray-300">
+                            <i class="fa-solid fa-hand-pointer animate-pulse"></i> Tap to flip
+                        </div>
+                        <div class="flex-grow flex flex-col items-center justify-center w-full">
+                            <h2 id="enWord" class="text-3xl md:text-4xl font-extrabold text-gray-800 text-center drop-shadow-sm leading-tight">
+                                Loading...
+                            </h2>
+                        </div>
+                        <!-- Actions -->
+                        <div class="w-full flex justify-between items-center mt-auto pt-4 border-t border-gray-100">
+                            <button id="btnGoogleImageSearch" class="text-blue-500 hover:text-blue-700 font-bold py-2 px-4 rounded-full bg-blue-50 hover:bg-blue-100 transition duration-200 z-10 flex items-center shadow-sm" title="実際の写真をGoogle画像検索で見る">
+                                <i class="fa-solid fa-image mr-2"></i> 写真を見る
+                            </button>
+                            <button id="btnPlayAudio" class="bg-green-600 hover:bg-green-700 text-white rounded-full w-14 h-14 flex items-center justify-center text-2xl transition duration-200 z-10 shadow-md transform hover:scale-105">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Back of Card (Japanese & Kana) -->
+                    <div class="absolute inset-0 w-full h-full backface-hidden bg-green-50 border-4 border-green-700 rounded-2xl flex flex-col items-center justify-center p-6 shadow-lg rotate-y-180">
+                        <div class="absolute top-4 right-4 text-gray-400">
+                            <i class="fa-solid fa-reply"></i>
+                        </div>
+                        <div class="text-center w-full">
+                            <p class="text-sm text-gray-500 mb-1 font-bold">発音の目安</p>
+                            <h3 id="kanaWord" class="text-2xl md:text-3xl text-blue-700 font-bold mb-6 tracking-wider">
+                                読み込み中
+                            </h3>
+                            <div class="w-full h-px bg-green-200 mb-6"></div>
+                            <p class="text-sm text-gray-500 mb-1 font-bold">意味</p>
+                            <h2 id="jaWord" class="text-2xl md:text-3xl text-gray-800 font-bold leading-relaxed">
+                                読み込み中
+                            </h2>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Navigation Controls -->
+            <div class="flex gap-4 w-full max-w-md">
+                <button id="btnPrev" class="flex-1 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold py-3 px-4 rounded-xl shadow-sm transition duration-200 flex justify-center items-center">
+                    <i class="fa-solid fa-chevron-left mr-2"></i> 前へ
+                </button>
+                <button id="btnNext" class="flex-1 bg-green-700 hover:bg-green-800 text-white font-bold py-3 px-4 rounded-xl shadow-md transition duration-200 flex justify-center items-center">
+                    次へ <i class="fa-solid fa-chevron-right ml-2"></i>
+                </button>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        // Rugby Terminology Data
+        const rugbyData = [
+            {
+                category: "1. Positions",
+                terms: [
+                    { en: "Prop", speak: "Prop", ja: "プロップ", kana: "プラップ", emoji: "🧱" },
+                    { en: "Hooker", speak: "Hooker", ja: "フッカー", kana: "フッカー", emoji: "🎯" },
+                    { en: "Lock", speak: "Lock", ja: "ロック", kana: "ラァク", emoji: "🦒" },
+                    { en: "Flanker", speak: "Flanker", ja: "フランカー", kana: "フランカー", emoji: "🛡️" },
+                    { en: "Number Eight", speak: "Number Eight", ja: "ナンバーエイト", kana: "ナンバー・エイト", emoji: "💥" },
+                    { en: "Scrum-half", speak: "Scrum-half", ja: "スクラムハーフ", kana: "スクラム・ハーフ", emoji: "⚡" },
+                    { en: "Fly-half", speak: "Fly-half", ja: "フライハーフ", kana: "フライ・ハーフ", emoji: "🧠" },
+                    { en: "Center", speak: "Center", ja: "センター", kana: "センター", emoji: "⚔️" },
+                    { en: "Wing", speak: "Wing", ja: "ウイング", kana: "ウィング", emoji: "💨" },
+                    { en: "Fullback", speak: "Fullback", ja: "フルバック", kana: "フルバック", emoji: "🏰" }
+                ]
+            },
+            {
+                category: "2. Scoring",
+                terms: [
+                    { en: "Try", speak: "Try", ja: "トライ（5点）", kana: "トライ", emoji: "🏉" },
+                    { en: "Conversion", speak: "Conversion", ja: "コンバージョン（2点）", kana: "コンヴァージョン", emoji: "🥅" },
+                    { en: "Penalty Goal", speak: "Penalty Goal", ja: "ペナルティゴール（3点）", kana: "ペナルティー・ゴール", emoji: "🥅" },
+                    { en: "Drop Goal", speak: "Drop Goal", ja: "ドロップゴール（3点）", kana: "ドロップ・ゴール", emoji: "🎯" },
+                    { en: "Penalty Try", speak: "Penalty Try", ja: "ペナルティトライ（7点）", kana: "ペナルティー・トライ", emoji: "🚨" }
+                ]
+            },
+            {
+                category: "3. Gameplay",
+                terms: [
+                    { en: "Scrum", speak: "Scrum", ja: "スクラム", kana: "スクラム", emoji: "🫂" },
+                    { en: "Lineout", speak: "Lineout", ja: "ラインアウト", kana: "ラインアウト", emoji: "🧗‍♂️" },
+                    { en: "Ruck", speak: "Ruck", ja: "ラック", kana: "ラック", emoji: "🤼" },
+                    { en: "Maul", speak: "Maul", ja: "モール", kana: "モール", emoji: "🚛" },
+                    { en: "Tackle", speak: "Tackle", ja: "タックル", kana: "タックル", emoji: "💥" },
+                    { en: "Turnover", speak: "Turnover", ja: "ターンオーバー", kana: "ターンオーヴァー", emoji: "🔁" }
+                ]
+            },
+            {
+                category: "4. Rules",
+                terms: [
+                    { en: "Knock-on", speak: "Knock-on", ja: "ノックオン", kana: "ナック・オン", emoji: "👐" },
+                    { en: "Forward Pass", speak: "Forward Pass", ja: "スローフォワード", kana: "フォワード・パス", emoji: "➡️" },
+                    { en: "Offside", speak: "Offside", ja: "オフサイド", kana: "アフサイド", emoji: "🚫" },
+                    { en: "High Tackle", speak: "High Tackle", ja: "ハイタックル", kana: "ハイ・タックル", emoji: "🛑" }
+                ]
+            },
+            {
+                category: "5. Techniques",
+                terms: [
+                    { en: "Jackal", speak: "Jackal", ja: "ジャッカル", kana: "ジャッカル", emoji: "🦊" },
+                    { en: "Hand-off", speak: "Hand-off", ja: "ハンドオフ", kana: "ハンドオフ", emoji: "✋" },
+                    { en: "Dummy Pass", speak: "Dummy Pass", ja: "ダミーパス", kana: "ダミー・パス", emoji: "🤥" },
+                    { en: "Up and Under", speak: "Up and Under", ja: "ハイパント", kana: "アップ・アンド・アンダー", emoji: "🚀" }
+                ]
+            }
+        ];
+
+        // State Variables
+        let currentCategoryIndex = 0;
+        let currentTermIndex = 0;
+        let isFlipped = false;
+        let imageCache = {}; 
+
+        // DOM Elements
+        const categoryContainer = document.getElementById('categoryContainer');
+        const flashcard = document.getElementById('flashcard');
+        const cardInner = document.getElementById('cardInner');
+        const currentCategoryTitle = document.getElementById('currentCategoryTitle');
+        const enWordEl = document.getElementById('enWord');
+        const kanaWordEl = document.getElementById('kanaWord');
+        const jaWordEl = document.getElementById('jaWord');
+        const currentCardNumEl = document.getElementById('currentCardNum');
+        
+        const btnPrev = document.getElementById('btnPrev');
+        const btnNext = document.getElementById('btnNext');
+        const btnPlayAudio = document.getElementById('btnPlayAudio');
+        const btnGoogleImageSearch = document.getElementById('btnGoogleImageSearch');
+
+        // Initialize App
+        function init() {
+            renderCategories();
+            loadCard();
+            setupEventListeners();
+        }
+
+        // Render Sidebar Categories
+        function renderCategories() {
+            categoryContainer.innerHTML = '';
+            rugbyData.forEach((cat, index) => {
+                const li = document.createElement('li');
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left px-3 py-2 rounded-lg transition ${index === currentCategoryIndex ? 'bg-green-100 text-green-800 font-bold border-l-4 border-green-600' : 'hover:bg-gray-50 text-gray-600'}`;
+                btn.textContent = cat.category;
+                btn.onclick = () => {
+                    currentCategoryIndex = index;
+                    currentTermIndex = 0;
+                    if(isFlipped) flipCard();
+                    renderCategories();
+                    loadCard();
+                };
+                li.appendChild(btn);
+                categoryContainer.appendChild(li);
+            });
+        }
+
+        // Load Current Card Data
+        function loadCard() {
+            const category = rugbyData[currentCategoryIndex];
+            const term = category.terms[currentTermIndex];
+
+            // Update UI
+            currentCategoryTitle.textContent = category.category;
+            enWordEl.textContent = term.en;
+            kanaWordEl.textContent = term.kana;
+            jaWordEl.textContent = term.ja;
+            currentCardNumEl.textContent = `${currentTermIndex + 1} / ${category.terms.length}`;
+
+            // Reset image/loading state
+            const existingImage = document.getElementById('animeImage');
+            const existingLoading = document.getElementById('imageLoading');
+            if(existingImage) existingImage.style.display = 'none';
+            if(existingLoading) existingLoading.style.display = 'none';
+
+            // Long word adjustments
+            if (term.en.length > 15) {
+                enWordEl.classList.remove('text-3xl', 'md:text-4xl');
+                enWordEl.classList.add('text-2xl', 'md:text-3xl');
+            } else {
+                enWordEl.classList.remove('text-2xl', 'md:text-3xl');
+                enWordEl.classList.add('text-3xl', 'md:text-4xl');
+            }
+        }
+
+        // Card Flip Logic
+        function flipCard() {
+            isFlipped = !isFlipped;
+            if (isFlipped) {
+                flashcard.classList.add('flipped');
+            } else {
+                flashcard.classList.remove('flipped');
+            }
+        }
+
+        // Web Speech API - Text to Speech
+        function playAudio(event) {
+            if (event) event.stopPropagation(); // 防止翻牌
+            
+            const term = rugbyData[currentCategoryIndex].terms[currentTermIndex].speak;
+            
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(term);
+                utterance.lang = 'en-US';
+                
+                // 英語ネイティブの声を優先して探す
+                const voices = window.speechSynthesis.getVoices();
+                const enVoice = voices.find(voice => voice.lang.includes('en-US') || voice.lang.includes('en-GB'));
+                if (enVoice) {
+                    utterance.voice = enVoice;
+                }
+                
+                utterance.rate = 0.9; // 少しゆっくりめに設定
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("お使いのブラウザは音声再生に対応していません。");
+            }
+        }
+
+        // Google Image Search Logic
+        window.searchGoogleImage = function(event) {
+            if (event) event.stopPropagation(); // カードが裏返るのを防ぐ
+            
+            const category = rugbyData[currentCategoryIndex];
+            const termObj = category.terms[currentTermIndex];
+            const term = termObj.en;
+            
+            // "rugby" という単語を足して検索精度を上げる
+            const query = encodeURIComponent(`rugby ${term}`);
+            const url = `https://www.google.com/search?tbm=isch&q=${query}`;
+            
+            // 別タブでGoogle画像検索を開く
+            window.open(url, '_blank');
+        };
+
+        // Event Listeners
+        function setupEventListeners() {
+            // Flashcard click
+            flashcard.addEventListener('click', flipCard);
+            
+            // Audio button click
+            btnPlayAudio.addEventListener('click', playAudio);
+
+            // Google Image Search button click
+            btnGoogleImageSearch.addEventListener('click', window.searchGoogleImage);
+
+            // Previous button click
+            btnPrev.addEventListener('click', () => {
+                if (currentTermIndex > 0) {
+                    currentTermIndex--;
+                } else if (currentCategoryIndex > 0) {
+                    currentCategoryIndex--;
+                    currentTermIndex = rugbyData[currentCategoryIndex].terms.length - 1;
+                    renderCategories();
+                }
+                if (isFlipped) flipCard();
+                setTimeout(loadCard, 150); // アニメーションを待ってから文字を変える
+            });
+
+            // Next button click
+            btnNext.addEventListener('click', () => {
+                if (currentTermIndex < rugbyData[currentCategoryIndex].terms.length - 1) {
+                    currentTermIndex++;
+                } else if (currentCategoryIndex < rugbyData.length - 1) {
+                    currentCategoryIndex++;
+                    currentTermIndex = 0;
+                    renderCategories();
+                }
+                if (isFlipped) flipCard();
+                setTimeout(loadCard, 150);
+            });
+
+            // 音声の事前読み込み用 (一部ブラウザ用対策)
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.onvoiceschanged = () => {};
+            }
+        }
+
+        // Run
+        document.addEventListener('DOMContentLoaded', init);
+
+    </script>
+</body>
+</html>
